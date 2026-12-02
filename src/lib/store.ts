@@ -12,7 +12,7 @@ export const norm = (d: Partial<State>): State => ({
   notes: d.notes || {},
   body: d.body || [],
   // look 2 = the dark-first redesign: saves from before it switch to dark once, after that the choice is the user's
-  settings: { rest: 90, step: 2.5, goal: 3, sound: true, lastBackup: 0, ...d.settings, theme: d.settings?.look === 2 ? d.settings.theme : 'dark', look: 2 },
+  settings: { rest: 90, step: 2.5, goal: 3, sound: true, coach: true, lastBackup: 0, ...d.settings, theme: d.settings?.look === 2 ? d.settings.theme : 'dark', look: 2 },
 });
 
 function read(): State {

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type { NextConfig } from "next";
 
 // The app is served from https://<user>.github.io/antrenman/ (GitHub Pages project site).
@@ -11,7 +12,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // The default image optimizer needs a server; photos are already sized for the app.
   images: { unoptimized: true },
-  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  // The coach's voice is only offered when its clips have been generated (npm run voice).
+  env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_VOICE: existsSync("public/audio/c1.mp3") ? "1" : "" },
   turbopack: {
     rules: {
       "*.css": {

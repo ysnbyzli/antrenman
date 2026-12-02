@@ -145,7 +145,9 @@ export function nudgeSetting(k: 'rest' | 'goal' | 'step', dir: 1 | -1) {
     if (k === 'step') st.step = STEPS[Math.min(STEPS.length - 1, Math.max(0, (i < 0 ? 2 : i) + dir))];
   });
 }
-export const setSound = (on: boolean) => store.update(d => { d.settings.sound = on; });
+/** off = silent, sounds = beeps only, coach = spoken cues (when the clips are built) */
+export type AudioMode = 'off' | 'sounds' | 'coach';
+export const setAudioMode = (m: AudioMode) => store.update(d => { d.settings.sound = m !== 'off'; d.settings.coach = m === 'coach'; });
 export function setTheme(th: Theme) {
   store.update(d => { d.settings.theme = th; });
   applyTheme(th);

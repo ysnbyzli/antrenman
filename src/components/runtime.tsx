@@ -6,6 +6,7 @@ import { asset, cx } from '@/lib/cx';
 import { beep, unlockAudio } from '@/lib/device';
 import { settle, useAsk } from '@/lib/dialog';
 import { applyTheme, store } from '@/lib/store';
+import { say, sayNow, unlockVoice } from '@/lib/voice';
 import { btn, h3 } from './ui';
 
 /** Mounted in the root layout. Renders the confirm sheet and the hidden haptic switch. */
@@ -16,15 +17,22 @@ export function Runtime() {
       void navigator.serviceWorker.register(asset('/sw.js'), { scope: asset('/') });
     }
     // Timers are stored as end timestamps, so they stay correct after the screen was locked.
+    let lastSec = -1; // last whole second announced, so each cue fires once
     const tick = () => {
       const a = store.get()?.active;
       if (!a) return;
+      const end = a.hold?.end || a.restEnd, sec = end ? Math.ceil((end - Date.now()) / 1000) : -1;
+      if (sec !== lastSec) {
+        lastSec = sec;
+        if (sec >= 1 && sec <= 3) sayNow(`c${sec}`);
+        else if (sec === 10 && !a.hold && (a.restTotal ?? 0) >= 20000) say('rest-10');
+      }
       if (a.hold && a.hold.end <= Date.now()) { beep(); finishHold(); }
-      if (a.restEnd && a.restEnd <= Date.now()) { beep(); restEnd(); }
+      if (a.restEnd && a.restEnd <= Date.now()) { if (!say('rest-go')) beep(); restEnd(); }
     };
     const timer = setInterval(tick, 1000);
     const wake = () => { if (!document.hidden) tick(); };
-    const unlock = () => { if (store.get()?.active) unlockAudio(); };
+    const unlock = () => { unlockVoice(); if (store.get()?.active) unlockAudio(); };
     document.addEventListener('visibilitychange', wake);
     document.addEventListener('pointerdown', unlock);
     return () => {
