@@ -1,20 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { bump, monday, nextGym, streak } from './domain';
+import { bump, monday, streak } from './domain';
 import { clock } from './format';
 import type { Workout, WSet } from './types';
 
 const sets = (...reps: number[]): WSet[] => reps.map(r => ({ kg: 40, reps: r, done: 1 }));
-const workout = (over: Partial<Workout>): Workout => ({ id: 'w', plan: 'A', name: 'Full Body A', home: false, start: 0, end: 0, ex: [], ...over });
+const workout = (over: Partial<Workout>): Workout => ({ id: 'w', plan: 'A', name: 'Full Body', start: 0, end: 0, ex: [], ...over });
 /** Noon on the Monday `n` weeks ago. */
 const week = (n: number) => { const d = monday(); d.setDate(d.getDate() - 7 * n); d.setHours(12); return d.getTime(); };
-
-describe('schedule', () => {
-  it('starts with A and alternates, ignoring the home routine', () => {
-    expect(nextGym([])).toBe('A');
-    expect(nextGym([workout({ plan: 'H', home: true }), workout({ plan: 'A' })])).toBe('B');
-    expect(nextGym([workout({ plan: 'B' })])).toBe('A');
-  });
-});
 
 describe('double progression', () => {
   const e = { id: 'x', target: { sets: 2, reps: 12, unit: '' as const }, sets: [{ kg: 40 as const, reps: 12, done: 0 }, { kg: 40 as const, reps: 12, done: 0 }] };
@@ -33,7 +25,7 @@ describe('week streak', () => {
     expect(streak(H, 3)).toMatchObject({ cur: 2, best: 2, week: 3 }));
   it('carries the streak while the running week is still below the goal', () =>
     expect(streak(H.slice(1), 3).cur).toBe(1));
-  it('does not count home routines', () =>
+  it('does not count old home routine records', () =>
     expect(streak([workout({ end: week(0), home: true })], 1).cur).toBe(0));
 });
 

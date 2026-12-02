@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import { deleteWorkout } from '@/lib/actions';
 import { cx } from '@/lib/cx';
+import { EX } from '@/lib/data';
 import { ask } from '@/lib/dialog';
 import { badges, streak, topKg, volume } from '@/lib/domain';
 import { dur, fmtDate, kgs, nf, setText } from '@/lib/format';
@@ -124,7 +125,7 @@ export function WorkoutDetail({ summary }: { summary?: boolean }) {
             {h.ex.map(e => (
               <li key={e.id} className="flex items-baseline justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <span>
-                  <NavLink href={`/ex/${e.id}`} className="font-medium no-underline">{e.name}</NavLink>
+                  {EX[e.id] ? <NavLink href={`/ex/${e.id}`} className="font-medium no-underline">{e.name}</NavLink> : <span className="font-medium">{e.name}</span>}
                   {h.prs?.includes(e.id) && <Badge ok className="ml-1.5">Rekor</Badge>}
                 </span>
                 <span className={cx('num text-right text-sm whitespace-nowrap', !e.sets.length && 'text-muted')}>

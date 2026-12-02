@@ -16,7 +16,7 @@ const poly = (n: number, r: number, rot = -90) =>
 // Corners are rounded by stroking each hexagon in its own colour with round joins.
 const RIM = poly(6, 43), FACE = poly(6, 35);
 const SPARK = 'M0-5 1.2-1.2 5 0 1.2 1.2 0 5-1.2 1.2-5 0-1.2-1.2z';
-const GLYPH: Record<BadgeKind, IconName> = { n: 'dumbbellF', s: 'flameF', pr: 'trophyF', vol: 'scaleF', home: 'homeF' };
+const GLYPH: Record<BadgeKind, IconName> = { n: 'dumbbellF', s: 'flameF', pr: 'trophyF', vol: 'scaleF' };
 
 /** Gradient definitions shared by every hexagon; rendered once in the layout. */
 export function MedalDefs() {

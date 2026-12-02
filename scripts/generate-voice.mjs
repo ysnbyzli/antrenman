@@ -11,7 +11,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const API = 'https://api.elevenlabs.io/v1';
 const key = process.env.ELEVENLABS_API_KEY;
 const voice = process.env.ELEVENLABS_VOICE_ID;
-const model = process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2';
+const model = process.env.ELEVENLABS_MODEL || 'eleven_v4';
+const lang = process.env.ELEVENLABS_LANG || 'tr';
 const args = process.argv.slice(2);
 
 if (!key) {
@@ -42,7 +43,8 @@ for (const [id, text] of Object.entries(clips)) {
   const res = await fetch(`${API}/text-to-speech/${voice}?output_format=mp3_44100_64`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ text, model_id: model, voice_settings: { stability: 0.5, similarity_boost: 0.8 } }),
+    // fixed seed: regenerating a clip gives the same read
+    body: JSON.stringify({ text, model_id: model, language_code: lang, seed: 7 }),
   });
   if (!res.ok) throw new Error(`${id}: ${res.status} ${await res.text()}`);
   writeFileSync(file, Buffer.from(await res.arrayBuffer()));

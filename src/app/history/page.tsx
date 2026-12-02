@@ -1,5 +1,4 @@
 'use client';
-import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { NavLink, Page } from '@/components/shell';
 import { Badge, Card, Chevron, Group, H2, Stat, btn, h1, row, rowTap, small } from '@/components/ui';
@@ -10,8 +9,6 @@ import { useNow } from '@/lib/hooks';
 import { useStore } from '@/lib/store';
 import type { Workout } from '@/lib/types';
 
-type Filter = 'all' | 'gym' | 'home';
-const FILTERS: [Filter, string][] = [['all', 'Tümü'], ['gym', 'Salon'], ['home', 'Ev']];
 const monthKey = (t: number) => { const d = new Date(t); return d.getFullYear() * 12 + d.getMonth(); };
 
 function Row({ h }: { h: Workout }) {
@@ -34,7 +31,6 @@ function Row({ h }: { h: Workout }) {
 
 export default function HistoryPage() {
   const s = useStore(), now = useNow();
-  const [filter, setFilter] = useState<Filter>('all');
   if (!s) return <Page>{null}</Page>;
   if (!s.history.length) {
     return (
@@ -48,7 +44,7 @@ export default function HistoryPage() {
   const month = s.history.filter(h => !h.home && monthKey(h.end) === monthKey(now));
   const minutes = Math.round(month.reduce((n, h) => n + h.end - h.start, 0) / 6e4), vol = month.reduce((n, h) => n + volume(h), 0);
   const groups: { k: number; t: number; items: Workout[] }[] = [];
-  s.history.filter(h => filter === 'all' || (filter === 'home') === !!h.home).forEach(h => {
+  s.history.forEach(h => {
     const k = monthKey(h.end);
     if (groups.at(-1)?.k !== k) groups.push({ k, t: h.end, items: [] });
     groups.at(-1)!.items.push(h);
@@ -64,14 +60,6 @@ export default function HistoryPage() {
         <Stat stack icon="calF" tone="info" label="Bu ay" value={month.length} foot="antrenman" />
         <Stat stack icon="clockF" tone="cyan" label="Süre" value={minutes >= 60 ? nf((minutes / 60).toFixed(1)) : minutes} unit={minutes >= 60 ? 'sa' : 'dk'} foot="bu ay" />
         <Stat stack icon="dumbbellF" tone="purple" label="Kaldırılan" value={vol >= 1000 ? nf((vol / 1000).toFixed(1)) : Math.round(vol)} unit={vol >= 1000 ? 'ton' : 'kg'} foot="bu ay" />
-      </div>
-      <div role="group" aria-label="Filtre" className="mt-4 flex gap-2">
-        {FILTERS.map(([k, name]) => (
-          <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
-            className={cx('min-h-10 cursor-pointer rounded-full border px-4 text-sm font-semibold', filter === k ? 'border-fg bg-fg text-page' : 'border-transparent bg-surface text-muted')}>
-            {name}
-          </button>
-        ))}
       </div>
       {groups.length ? groups.map(g => (
         <section key={g.k}>

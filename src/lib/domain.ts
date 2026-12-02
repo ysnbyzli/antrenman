@@ -1,7 +1,7 @@
 // Pure rules of the app: schedule, streak, progression, badges. No React, no storage.
 import { BADGES, GROUP, type BadgeKind, type Tier } from './data';
 import { hasKg } from './format';
-import type { Active, ExEntry, PlanKey, Workout, WSet } from './types';
+import type { Active, ExEntry, Workout, WSet } from './types';
 import type { IconName } from '@/components/icons';
 
 export const DAY = 864e5;
@@ -17,13 +17,7 @@ export const sameDay = (a: Date | number, b: Date | number) => new Date(a).toDat
 /** Gym days are Monday, Wednesday, Friday. */
 export const gymDay = (d: Date | number) => [1, 3, 5].includes(new Date(d).getDay());
 
-/** A and B simply alternate (= Pzt A, Çar B, Cum A / Pzt B, Çar A, Cum B), so a missed day never skips a workout. */
-export function nextGym(H: Workout[]): 'A' | 'B' {
-  const l = H.find(h => !h.home);
-  return l && l.plan === 'A' ? 'B' : 'A';
-}
 export const gymOn = (H: Workout[], d: Date | number) => H.find(h => !h.home && sameDay(h.end, d));
-export const suggested = (H: Workout[], d: Date = new Date()): PlanKey => (gymDay(d) && !gymOn(H, d) ? nextGym(H) : 'H');
 
 export const topKg = (sets: WSet[]) => Math.max(0, ...sets.map(s => Number(s.kg) || 0));
 export const doneCount = (a: Active) => a.ex.filter(e => e.sets.some(s => s.done)).length;
@@ -76,7 +70,6 @@ export function badges(H: Workout[], goal: number): Badge[] {
     s: streak(H, goal).best,
     pr: H.reduce((n, h) => n + (h.prs?.length || 0), 0),
     vol: Math.round(H.reduce((n, h) => n + volume(h), 0)),
-    home: H.filter(h => h.home).length,
   };
   return BADGES.map(([id, name, desc, k, need, tier, label]) => ({
     id, name, desc, k, icon: GROUP[k][1], need, tier, label, cur: Math.min(v[k], need), got: v[k] >= need,

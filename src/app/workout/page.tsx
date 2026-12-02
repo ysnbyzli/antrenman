@@ -69,7 +69,7 @@ export default function WorkoutPage() {
   const H = s.history, e = a.ex[a.cur], t = e.target, isLast = a.cur === a.ex.length - 1, nx = a.ex[a.cur + 1];
   const ci = curIdx(e, sel), set = e.sets[ci], allDone = e.sets.every(x => x.done);
   const prev = lastSets(H, e.id), ps = prev[ci] || prev[prev.length - 1], note = s.notes[e.id];
-  const up = a.home ? 0 : bump(H, e, s.settings.step);
+  const up = bump(H, e, s.settings.step);
   const total = a.restTotal || s.settings.rest * 1000, restLeft = Math.min(total, a.restEnd - now), resting = restLeft > 0;
   const u = unitLabel(t.unit);
 
@@ -166,12 +166,10 @@ export default function WorkoutPage() {
                         {x.done ? <button type="button" className="min-h-8 cursor-pointer font-[550] text-muted" onClick={() => { undoSet(i); setSel(null); }}>Tamamlanmadı yap</button>
                           : ps && <span className={small}>Önceki <span className="num">{setText(ps, t.unit)}</span></span>}
                       </div>
-                      {!a.home && (
-                        <div className="mt-2.5">
+                                              <div className="mt-2.5">
                           <Stepper big label="Ağırlık" onStep={d => stepField(i, 'kg', d)}
                             value={<Field value={x.kg} unit="kg" label="Ağırlık" mode="decimal" onCommit={v => setField(i, 'kg', v)} />} />
                         </div>
-                      )}
                       <div className="mt-2.5">
                         <Stepper big label={t.unit === 'sn' ? 'Süre' : 'Tekrar'} onStep={d => stepField(i, 'reps', d)}
                           value={<Field value={x.reps} unit={u} label={t.unit === 'sn' ? 'Süre' : 'Tekrar'} mode="numeric" onCommit={v => setField(i, 'reps', v)} />} />
@@ -180,11 +178,10 @@ export default function WorkoutPage() {
                   ) : (
                     <button type="button" onClick={() => setSel(i)}
                       aria-label={`Set ${i + 1}: ${setText(x, t.unit)}, ${x.done ? 'tamamlandı' : 'bekliyor'}. Düzenle`}
-                      className={cx('num grid min-h-15 cursor-pointer items-center gap-2 rounded-[20px] border px-4 py-1.5 text-[17px] font-medium',
-                        a.home ? 'grid-cols-[24px_1fr_24px]' : 'grid-cols-[24px_1fr_1fr_24px]',
+                      className={cx('num grid min-h-15 cursor-pointer grid-cols-[24px_1fr_1fr_24px] items-center gap-2 rounded-[20px] border px-4 py-1.5 text-[17px] font-medium',
                         x.done ? 'border-ok-line bg-ok-bg text-fg' : 'border-transparent bg-surface text-muted')}>
                       <span className="text-left text-muted">{i + 1}</span>
-                      {!a.home && <Pill done={!!x.done}>{hasKg(x) ? nf(x.kg) : '–'}<small className="font-sans text-xs font-normal text-muted">kg</small></Pill>}
+                      <Pill done={!!x.done}>{hasKg(x) ? nf(x.kg) : '–'}<small className="font-sans text-xs font-normal text-muted">kg</small></Pill>
                       <Pill done={!!x.done}>{x.reps}<small className="font-sans text-xs font-normal text-muted">{t.unit === 'sn' ? 'sn' : 'tekrar'}</small></Pill>
                       <span aria-hidden="true" className={cx('grid size-6 place-items-center rounded-full border-[1.5px] text-sm',
                         x.done ? 'border-ok bg-ok text-surface' : 'border-line-2', x.done > 0 && now - x.done < 1500 && 'animate-pop motion-reduce:animate-none')}>

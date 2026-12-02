@@ -2,32 +2,27 @@
 // Week pills, month calendar, 8-week chart and confetti: the "how consistent am I" visuals.
 import { useState } from 'react';
 import { cx } from '@/lib/cx';
-import { gymDay, gymOn, monday, nextGym, sameDay } from '@/lib/domain';
+import { gymDay, gymOn, monday, sameDay } from '@/lib/domain';
 import type { Workout } from '@/lib/types';
 import { NavLink } from './shell';
 import { card, small } from './ui';
 
 const DAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
-/** This week, Monday to Sunday: done days filled, planned gym days show which workout is next. */
+/** This week, Monday to Sunday: done days filled, gym days still ahead outlined. */
 export function WeekPills({ history, now }: { history: Workout[]; now: number }) {
-  const first = nextGym(history);
   const week = DAYS.map((n, i) => {
     const d = monday(now);
     d.setDate(d.getDate() + i);
     const today = sameDay(d, now);
-    return { n, d, today, gym: gymOn(history, d), home: history.some(h => h.home && sameDay(h.end, d)), past: d.getTime() < now && !today };
+    return { n, d, today, gym: gymOn(history, d), past: d.getTime() < now && !today };
   });
-  // gym days still ahead this week, in order: they alternate starting from the next workout
-  const planned = week.filter(x => !x.gym && !x.home && gymDay(x.d) && !x.past).map(x => x.n);
   return (
     <div className="flex gap-[5px]" role="list" aria-label="Bu haftanın günleri">
-      {week.map(({ n, d, today, gym, home, past }) => {
-        const order = planned.indexOf(n), nx = order % 2 === 0 ? first : first === 'A' ? 'B' : 'A';
+      {week.map(({ n, d, today, gym, past }) => {
         const [cls, txt, label] = gym ? ['bg-fg text-surface', '✓', `${gym.name} tamamlandı`]
-          : home ? ['bg-ok-bg text-ok', '✓', 'ev rutini tamamlandı']
           : gymDay(d) && past ? ['bg-fill text-muted', '–', 'yapılmadı']
-          : order >= 0 ? ['border-[1.5px] border-dashed border-line-2 text-fg', nx, `Full Body ${nx} planlı`]
+          : gymDay(d) ? ['border-[1.5px] border-dashed border-line-2 text-fg', '', 'antrenman planlı']
           : ['bg-fill text-muted', '', 'boş gün'];
         return (
           <div key={n} role="listitem" aria-label={`${n}: ${label}`} className="flex flex-col items-center gap-[5px] text-[11px] text-muted">
@@ -64,13 +59,13 @@ export function Calendar({ history, now }: { history: Workout[]; now: number }) 
         {Array.from({ length: n }, (_, i) => {
           const d = new Date(f);
           d.setDate(i + 1);
-          const g = gymOn(history, d), hm = !g && history.some(h => h.home && sameDay(h.end, d)), today = sameDay(d, now);
+          const g = gymOn(history, d), today = sameDay(d, now);
           return g ? (
             <NavLink key={i} href={`/history/detail?id=${g.id}`} aria-label={`${i + 1}: ${g.name}`} className={cx(cell, 'bg-fg font-semibold text-surface', today && ring)}>
               {i + 1}
             </NavLink>
           ) : (
-            <span key={i} aria-label={hm ? `${i + 1}: ev rutini` : undefined} className={cx(cell, hm ? 'bg-ok-bg text-ok' : 'text-muted', today && ring)}>
+            <span key={i} className={cx(cell, 'text-muted', today && ring)}>
               {i + 1}
             </span>
           );
@@ -78,7 +73,6 @@ export function Calendar({ history, now }: { history: Workout[]; now: number }) 
       </div>
       <p className={cx(small, 'mt-3 text-center')}>
         <span className="mr-1.5 inline-block size-2.5 rounded-full bg-fg" />Salon
-        <span className="mr-1.5 ml-4 inline-block size-2.5 rounded-full bg-ok" />Ev rutini
       </p>
     </div>
   );

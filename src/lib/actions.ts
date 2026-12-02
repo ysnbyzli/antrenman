@@ -19,7 +19,8 @@ function markDone(d: State, e: ExEntry, s: WSet) {
   const a = active(d);
   s.done = Date.now();
   e.skipped = false;
-  if (!a.home) { a.restTotal = d.settings.rest * 1000; a.restEnd = Date.now() + a.restTotal; }
+  a.restTotal = d.settings.rest * 1000;
+  a.restEnd = Date.now() + a.restTotal;
   // all sets of this exercise done → move on while resting
   if (e.sets.every(x => x.done) && a.cur < a.ex.length - 1) a.cur++;
   haptic();
@@ -29,7 +30,7 @@ export function startWorkout(k: PlanKey) {
   store.update(d => {
     const p = PLANS[k];
     d.active = {
-      id: Date.now().toString(36), plan: k, name: p.name, home: !!p.home, start: Date.now(), cur: 0, restEnd: 0,
+      id: Date.now().toString(36), plan: k, name: p.name, start: Date.now(), cur: 0, restEnd: 0,
       ex: p.items.map(([id, sets, reps, unit = '', max]) => {
         const prev = lastSets(d.history, id);
         return {
@@ -37,7 +38,7 @@ export function startWorkout(k: PlanKey) {
           // last time's set count (e.g. 2 sets of an isolation move) carries over, within the plan's range
           sets: Array.from({ length: Math.min(Math.max(sets, prev.length), max || sets) }, (_, i): WSet => {
             const ps = prev[i] || prev[prev.length - 1];
-            return { kg: p.home ? '' : (ps?.kg ?? ''), reps: unit === 'sn' ? reps : (ps?.reps ?? reps), done: 0 };
+            return { kg: ps?.kg ?? '', reps: unit === 'sn' ? reps : (ps?.reps ?? reps), done: 0 };
           }),
         };
       }),
@@ -122,7 +123,7 @@ export function finishWorkout() {
       const old = Math.max(0, ...d.history.flatMap(h => h.ex.filter(x => x.id === e.id).map(x => topKg(x.sets))));
       return old && topKg(e.sets) > old;
     }).map(e => e.id);
-    const h: Workout = { id: a.id, plan: a.plan, name: a.name, home: a.home, start: a.start, end: Date.now(), ex, prs };
+    const h: Workout = { id: a.id, plan: a.plan, name: a.name, start: a.start, end: Date.now(), ex, prs };
     const had = new Set(badges(d.history, goal).filter(b => b.got).map(b => b.id));
     d.history.unshift(h);
     d.active = null;

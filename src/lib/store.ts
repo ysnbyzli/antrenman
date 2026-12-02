@@ -6,9 +6,10 @@ import type { State, Theme } from './types';
 const KEY = 'fitness-v1';
 
 /** Fill in defaults so older saves and backups keep working. */
+const A = <T extends { name: string } | null>(w: T): T => (w?.name === 'Full Body A' ? { ...w, name: 'Full Body' } : w); // plan was renamed
 export const norm = (d: Partial<State>): State => ({
-  active: d.active || null,
-  history: d.history || [],
+  active: A(d.active || null),
+  history: (d.history || []).map(A),
   notes: d.notes || {},
   body: d.body || [],
   // look 2 = the dark-first redesign: saves from before it switch to dark once, after that the choice is the user's

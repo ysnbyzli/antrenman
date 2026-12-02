@@ -1,5 +1,4 @@
 'use client';
-import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { WeekPills } from '@/components/progress';
 import { NavLink, Page, useGo } from '@/components/shell';
@@ -9,23 +8,20 @@ import { discardWorkout, exportData, hideInstall, startWorkout } from '@/lib/act
 import { asset, cx } from '@/lib/cx';
 import { EX, PICS, PLANS } from '@/lib/data';
 import { ask } from '@/lib/dialog';
-import { DAY, doneCount, gymOn, lastSets, nextGym, streak, suggested, topKg } from '@/lib/domain';
+import { DAY, doneCount, gymOn, lastSets, streak, topKg } from '@/lib/domain';
 import { fmtDate, fmtTime, mins, nf, targetText } from '@/lib/format';
 import { useNow } from '@/lib/hooks';
 import { useStore } from '@/lib/store';
-import type { PlanKey } from '@/lib/types';
 import { say, unlockVoice } from '@/lib/voice';
 
 const greeting = (hr: number) => (hr < 5 ? 'İyi geceler' : hr < 12 ? 'Günaydın' : hr < 18 ? 'İyi günler' : 'İyi akşamlar');
 
 export default function HomePage() {
   const s = useStore(), now = useNow(), go = useGo();
-  const [pick, setPick] = useState<PlanKey | null>(null); // plan chosen by hand instead of the suggestion
   if (!s) return <Page>{null}</Page>;
 
   const a = s.active, H = s.history, st = streak(H, s.settings.goal), left = Math.max(0, st.goal - st.week);
-  const sug = suggested(H, new Date(now)), k = pick || sug, p = PLANS[k];
-  const doneToday = gymOn(H, now), last = H.find(h => !h.home), lastSame = H.find(h => h.plan === k);
+  const p = PLANS.A, doneToday = gymOn(H, now), last = H[0], lastSame = H.find(h => h.plan === 'A');
   const stale = !s.settings.lastBackup || now - s.settings.lastBackup > 14 * DAY;
   const needInstall = /iphone|ipad|ipod/i.test(navigator.userAgent) && !('standalone' in navigator && navigator.standalone) && !s.settings.hideInstall;
   const cover = (a ? a.ex.map(e => e.id) : p.items.map(i => i[0])).find(id => PICS.has(id));
@@ -33,9 +29,9 @@ export default function HomePage() {
     const x = s.body.find(b => b[f] != null);
     return x ? [`${nf(x[f]!)} ${f === 'kg' ? 'kg' : 'cm'}`] : [];
   });
-  const over = a ? '' : doneToday && !pick ? `Bugün ${doneToday.name} tamamlandı ✓` : k === 'H' ? `Sıradaki salon günü: Full Body ${nextGym(H)}` : '';
+  const over = !a && doneToday ? `Bugün ${doneToday.name} tamamlandı ✓` : '';
 
-  const start = () => { unlockVoice(); startWorkout(k); say(`start-${k}`); setPick(null); go('/workout'); };
+  const start = () => { unlockVoice(); startWorkout('A'); say('start-A'); go('/workout'); };
   const discard = async () => {
     if (await ask('Antrenman silinsin mi?', 'Devam eden antrenman ve girdiğin setler silinir. Bu geri alınamaz.', 'Antrenmanı Sil', { danger: true })) discardWorkout();
   };
@@ -91,18 +87,8 @@ export default function HomePage() {
       >
         <div className="flex items-center justify-between gap-2.5">
           <span className="rounded-full bg-white/20 px-[11px] py-[5px] text-[13px] font-[550] backdrop-blur-md">
-            {a ? 'Devam ediyor' : k === sug ? 'Bugün için önerilen' : 'Elle seçildi'}
+            {a ? 'Devam ediyor' : 'Sıradaki antrenman'}
           </span>
-          {!a && (
-            <div role="group" aria-label="Antrenman seç" className="flex gap-0.5 rounded-full bg-white/20 p-[3px] backdrop-blur-md">
-              {(['A', 'B', 'H'] as const).map(x => (
-                <button key={x} type="button" aria-pressed={x === k} aria-label={PLANS[x].name} onClick={() => setPick(x)}
-                  className={cx('min-h-[34px] min-w-10 cursor-pointer rounded-full px-3 text-sm font-[550]', x === k ? 'bg-white text-[#111]' : 'text-white')}>
-                  {x === 'H' ? 'Ev' : x}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
         <div>
           {over && <p className="text-sm opacity-80">{over}</p>}
@@ -128,7 +114,7 @@ export default function HomePage() {
           <Card>
             <ul className="divide-y divide-line">
               {p.items.map(([id, sets, reps, unit = '', max]) => {
-                const kg = p.home ? 0 : topKg(lastSets(H, id));
+                const kg = topKg(lastSets(H, id));
                 return (
                   <li key={id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                     <NavLink href={`/ex/${id}`} className="flex min-w-0 flex-1 items-center gap-3 no-underline">
